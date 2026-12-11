@@ -15,7 +15,7 @@ android {
         minSdkVersion 29
         targetSdkVersion 36
         versionCode 2005131
-        versionName "2.5.131-SNAPSHOT"
+        versionName "2.5.131"
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
 
