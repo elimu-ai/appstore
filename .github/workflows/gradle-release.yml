@@ -91,10 +91,10 @@ jobs:
           TAG: ${{ needs.create_git_tag.outputs.tagName }}
         run: |
           echo "TAG=$TAG"
-          echo "wait 30 seconds..."
+          echo "Wait 30 seconds..."
           sleep 30
           echo "Requesting URL https://jitpack.io/ai/elimu/appstore/${TAG}/appstore-${TAG}.pom"
-          curl -s -m 60 -f "https://jitpack.io/ai/elimu/appstore/${TAG}/appstore-${TAG}.pom"
+          curl -s -m 90 -f "https://jitpack.io/ai/elimu/appstore/${TAG}/appstore-${TAG}.pom"
 
   release_apk:
     needs: create_git_tag
