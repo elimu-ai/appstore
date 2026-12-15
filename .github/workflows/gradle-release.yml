@@ -94,7 +94,9 @@ jobs:
           echo "Wait 30 seconds..."
           sleep 30
           echo "Requesting URL https://jitpack.io/ai/elimu/appstore/${TAG}/appstore-${TAG}.pom"
-          curl -s -m 90 -f "https://jitpack.io/ai/elimu/appstore/${TAG}/appstore-${TAG}.pom"
+          # A single request is enough to trigger the JitPack build.
+          # No need to wait for the build to complete, so use a short timeout and don't fail the job.
+          curl -s -m 10 -o /dev/null -w "HTTP status: %{http_code}\n" "https://jitpack.io/ai/elimu/appstore/${TAG}/appstore-${TAG}.pom" || echo "Request ended without a response (expected if JitPack is still building). Moving on."
 
   release_apk:
     needs: create_git_tag
