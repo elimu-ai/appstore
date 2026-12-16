@@ -14,8 +14,8 @@ android {
     defaultConfig {
         minSdkVersion 29
         targetSdkVersion 36
-        versionCode 2005138
-        versionName "2.5.138"
+        versionCode 2005139
+        versionName "2.5.139-SNAPSHOT"
     }
 
     buildTypes {
