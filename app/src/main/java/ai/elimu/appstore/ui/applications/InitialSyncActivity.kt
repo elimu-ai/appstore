@@ -8,8 +8,11 @@ import ai.elimu.appstore.room.GsonToRoomConverter
 import ai.elimu.appstore.room.RoomDb
 import ai.elimu.model.v2.enums.admin.ApplicationStatus
 import ai.elimu.model.v2.gson.application.ApplicationGson
+import android.animation.ObjectAnimator
 import android.content.Intent
 import android.os.Bundle
+import android.view.View
+import android.view.animation.AccelerateDecelerateInterpolator
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -22,6 +25,7 @@ import java.util.concurrent.Executors
 
 class InitialSyncActivity : AppCompatActivity() {
     private lateinit var binding: ActivityInitialSyncBinding
+    private var logoBounceAnimator: ObjectAnimator? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         Timber.i("onCreate")
@@ -42,6 +46,8 @@ class InitialSyncActivity : AppCompatActivity() {
     override fun onStart() {
         Timber.i("onStart")
         super.onStart()
+
+        startLogoBounceAnimation()
 
         // Download list of Applications from REST API
         val baseApplication = application as BaseApplication
@@ -79,6 +85,36 @@ class InitialSyncActivity : AppCompatActivity() {
                 Snackbar.make(binding.initialSyncTextview, t.cause.toString(), Snackbar.LENGTH_LONG).show()
             }
         })
+    }
+
+    override fun onStop() {
+        Timber.i("onStop")
+        super.onStop()
+
+        logoBounceAnimator?.cancel()
+        logoBounceAnimator = null
+        binding.initialSyncImageview.translationY = 0f
+    }
+
+    /**
+     * Bounces the logo up and down while the list of Applications is being loaded.
+     */
+    private fun startLogoBounceAnimation() {
+        Timber.i("startLogoBounceAnimation")
+
+        val bounceHeightPx = -24f * resources.displayMetrics.density
+        logoBounceAnimator = ObjectAnimator.ofFloat(
+            binding.initialSyncImageview,
+            View.TRANSLATION_Y,
+            0f,
+            bounceHeightPx
+        ).apply {
+            duration = 500
+            repeatCount = ObjectAnimator.INFINITE
+            repeatMode = ObjectAnimator.REVERSE
+            interpolator = AccelerateDecelerateInterpolator()
+            start()
+        }
     }
 
     private fun processResponseBody(applicationGsons: List<ApplicationGson>) {
