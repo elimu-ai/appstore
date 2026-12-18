@@ -32,7 +32,8 @@
 
         <activity android:name=".ui.SelectLanguageActivity" />
 
-        <activity android:name=".ui.applications.InitialSyncActivity" />
+        <activity android:name=".ui.applications.InitialSyncActivity"
+            android:theme="@style/AppTheme.NoActionBar" />
 
         <activity android:name=".ui.applications.ApplicationListActivity"
             android:theme="@style/AppTheme.NoActionBar" />
