@@ -11,6 +11,8 @@ import ai.elimu.model.v2.gson.application.ApplicationGson
 import android.content.Intent
 import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import com.google.android.material.snackbar.Snackbar
 import retrofit2.Call
 import retrofit2.Callback
@@ -27,6 +29,14 @@ class InitialSyncActivity : AppCompatActivity() {
 
         binding = ActivityInitialSyncBinding.inflate(layoutInflater)
         setContentView(binding.root)
+
+        // The status bar color is ignored when edge-to-edge is enforced (targetSdk 35+),
+        // so pad the purple root view by the status bar height to make it show behind the status bar
+        ViewCompat.setOnApplyWindowInsetsListener(binding.initialSyncRoot) { view, windowInsets ->
+            val statusBarInsets = windowInsets.getInsets(WindowInsetsCompat.Type.statusBars() or WindowInsetsCompat.Type.displayCutout())
+            view.setPadding(statusBarInsets.left, statusBarInsets.top, statusBarInsets.right, 0)
+            windowInsets
+        }
     }
 
     override fun onStart() {
