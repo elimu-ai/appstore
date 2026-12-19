@@ -40,4 +40,19 @@ object InstallationHelper {
             return 0
         }
     }
+
+    /**
+     * Gets the `versionName` of an APK that has already been installed on the device.
+     *
+     * Returns `null` if no APK with the `packageName` has been installed on the device.
+     */
+    @JvmStatic
+    fun getVersionNameOfInstalledApplication(packageName: String, context: Context): String? {
+        return try {
+            context.packageManager.getPackageInfo(packageName, 0).versionName
+        } catch (e: PackageManager.NameNotFoundException) {
+            Timber.w(e)
+            null
+        }
+    }
 }
