@@ -52,13 +52,18 @@ class ApplicationListActivity : AppCompatActivity() {
             val applications =
                 applicationDao.loadAll()
             Timber.tag(TAG).d("applications.size(): %s", applications.size)
-            appListAdapter.setApplications(applications)
 
             val applicationVersions =
                 applicationVersionDao.loadAll()
             Timber.tag(TAG).d("applicationVersions.size(): %s", applicationVersions.size)
-            appListAdapter.setApplicationVersions(applicationVersions)
-            recyclerView.post(appListAdapter::notifyDataSetChanged)
+
+            // Hand over both lists together on the main thread, so that the adapter never
+            // binds an item before the application versions have been set
+            recyclerView.post {
+                appListAdapter.setApplications(applications)
+                appListAdapter.setApplicationVersions(applicationVersions)
+                appListAdapter.notifyDataSetChanged()
+            }
         }
     }
 
