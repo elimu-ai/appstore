@@ -86,10 +86,10 @@ class ApplicationListAdapter(
             }
 
             // Use 50% transparency if an Application has no corresponding APK files
-            if (application.applicationStatus != ApplicationStatus.ACTIVE) {
-                viewHolder.textViewFirstLine.alpha = 0.5f
-                viewHolder.textViewSecondLine.alpha = 0.5f
-            }
+            // (the alpha must always be set, since RecyclerView reuses views that may have been dimmed)
+            val textAlpha = if (application.applicationStatus == ApplicationStatus.ACTIVE) 1f else 0.5f
+            viewHolder.textViewFirstLine.alpha = textAlpha
+            viewHolder.textViewSecondLine.alpha = textAlpha
 
             // Check if any application versions (APKs) have been uploaded to the webapp
             val newestApplicationVersion = getNewestApplicationVersion(
