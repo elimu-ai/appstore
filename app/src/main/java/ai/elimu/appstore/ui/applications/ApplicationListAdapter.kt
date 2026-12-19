@@ -9,6 +9,7 @@ import ai.elimu.appstore.ui.applications.ApplicationListAdapter.ApplicationViewH
 import ai.elimu.appstore.util.FileHelper
 import ai.elimu.appstore.util.FileHelper.getApkFile
 import ai.elimu.appstore.util.InstallationHelper.getVersionCodeOfInstalledApplication
+import ai.elimu.appstore.util.InstallationHelper.getVersionNameOfInstalledApplication
 import ai.elimu.appstore.util.InstallationHelper.isApplicationInstalled
 import ai.elimu.appstore.util.SharedPreferencesHelper.getLanguage
 import ai.elimu.model.v2.enums.admin.ApplicationStatus
@@ -73,6 +74,16 @@ class ApplicationListAdapter(
             Timber.i("application.getPackageName(): ${application.packageName}")
             viewHolder.textViewFirstLine.text = application.packageName
             viewHolder.textViewSecondLine.text = application.applicationStatus.toString()
+
+            // Display the installed version (e.g. "v1.2.3") to help with debugging
+            if (isApplicationInstalled(application.packageName, context)) {
+                val versionName =
+                    getVersionNameOfInstalledApplication(application.packageName, context)
+                if (!versionName.isNullOrBlank()) {
+                    viewHolder.textViewSecondLine.text =
+                        "${application.applicationStatus} • v$versionName"
+                }
+            }
 
             // Use 50% transparency if an Application has no corresponding APK files
             if (application.applicationStatus != ApplicationStatus.ACTIVE) {
