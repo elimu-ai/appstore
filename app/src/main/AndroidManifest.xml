@@ -52,5 +52,10 @@
             android:name=".provider.ApplicationProvider"
             android:exported="true"
             android:readPermission="${applicationId}.provider.READ" />
+        <provider
+            android:authorities="${applicationId}.provider.language_provider"
+            android:name=".provider.LanguageProvider"
+            android:exported="true"
+            android:readPermission="${applicationId}.provider.READ" />
     </application>
 </manifest>
