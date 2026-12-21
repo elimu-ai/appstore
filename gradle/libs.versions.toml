@@ -1,5 +1,5 @@
 [versions]
-elimuAnalytics = "4.5.1"
+elimuAnalytics = "4.5.3"
 elimuCommonUtils = "1.0.14"
 material = "1.13.0"
 retrofit = "2.11.0"
