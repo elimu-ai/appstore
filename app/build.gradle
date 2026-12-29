@@ -15,7 +15,7 @@ android {
         minSdkVersion 29
         targetSdkVersion 36
         versionCode 2006006
-        versionName "2.6.6-SNAPSHOT"
+        versionName "2.6.6"
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
 
