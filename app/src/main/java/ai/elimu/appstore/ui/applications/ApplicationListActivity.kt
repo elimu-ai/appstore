@@ -1,7 +1,11 @@
 package ai.elimu.appstore.ui.applications
 
+import ai.elimu.appstore.BaseApplication
 import ai.elimu.appstore.databinding.ActivityApplicationListBinding
+import ai.elimu.appstore.rest.ApplicationsService
 import ai.elimu.appstore.room.RoomDb
+import ai.elimu.appstore.util.ApplicationSyncHelper
+import ai.elimu.model.v2.gson.application.ApplicationGson
 import android.app.DownloadManager
 import android.content.IntentFilter
 import android.os.Build
@@ -9,7 +13,11 @@ import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.DividerItemDecoration
 import androidx.recyclerview.widget.LinearLayoutManager
+import retrofit2.Call
+import retrofit2.Callback
+import retrofit2.Response
 import timber.log.Timber
+import java.util.concurrent.Executors
 
 class ApplicationListActivity : AppCompatActivity() {
 
@@ -44,7 +52,21 @@ class ApplicationListActivity : AppCompatActivity() {
             DividerItemDecoration(recyclerView.context, linearLayoutManager.orientation)
         recyclerView.addItemDecoration(dividerItemDecoration)
 
+        loadApplications()
+    }
+
+    override fun onRestart() {
+        Timber.i("onRestart")
+        super.onRestart()
+
+        // Re-download the list of Applications each time the user returns. This is not done on
+        // the first start, since InitialSyncActivity has just downloaded it.
+        syncApplications()
+    }
+
+    private fun loadApplications() {
         // Fetch all Applications from database, and update the list adapter
+        val recyclerView = binding.layoutAppList.recyclerView
         val roomDb = RoomDb.getDatabase(applicationContext)
         val applicationDao = roomDb.applicationDao()
         val applicationVersionDao = roomDb.applicationVersionDao()
@@ -65,6 +87,35 @@ class ApplicationListActivity : AppCompatActivity() {
                 appListAdapter.notifyDataSetChanged()
             }
         }
+    }
+
+    private fun syncApplications() {
+        val baseApplication = application as BaseApplication
+        val applicationsService =
+            baseApplication.retrofit.create(ApplicationsService::class.java)
+        applicationsService.listApplications()
+            .enqueue(object : Callback<List<ApplicationGson>> {
+                override fun onResponse(
+                    call: Call<List<ApplicationGson>>,
+                    response: Response<List<ApplicationGson>>
+                ) {
+                    Timber.i("response: $response")
+
+                    val applicationGsons = response.body()
+                    if (applicationGsons.isNullOrEmpty()) {
+                        return
+                    }
+                    syncExecutor.execute {
+                        ApplicationSyncHelper.storeApplications(applicationContext, applicationGsons)
+                        runOnUiThread { loadApplications() }
+                    }
+                }
+
+                override fun onFailure(call: Call<List<ApplicationGson>>, t: Throwable) {
+                    // E.g. when offline. The list stored in the database remains on screen.
+                    Timber.e(t, "onFailure")
+                }
+            })
     }
 
     override fun onResume() {
@@ -93,5 +144,10 @@ class ApplicationListActivity : AppCompatActivity() {
         super.onDestroy()
         appListAdapter.unregisterReceiver(this)
         downloadReceiver.clearListeners()
+    }
+
+    companion object {
+        // A single thread, so that two overlapping syncs never write to the database at once
+        private val syncExecutor = Executors.newSingleThreadExecutor()
     }
 }
