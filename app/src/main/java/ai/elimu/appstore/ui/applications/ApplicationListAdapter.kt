@@ -8,6 +8,7 @@ import ai.elimu.appstore.room.entity.ApplicationVersion
 import ai.elimu.appstore.ui.applications.ApplicationListAdapter.ApplicationViewHolder
 import ai.elimu.appstore.util.FileHelper
 import ai.elimu.appstore.util.FileHelper.getApkFile
+import ai.elimu.appstore.util.InstallationHelper.getApkSizeOfInstalledApplication
 import ai.elimu.appstore.util.InstallationHelper.getVersionCodeOfInstalledApplication
 import ai.elimu.appstore.util.InstallationHelper.getVersionNameOfInstalledApplication
 import ai.elimu.appstore.util.InstallationHelper.isApplicationInstalled
@@ -18,6 +19,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.text.format.Formatter
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -82,6 +84,14 @@ class ApplicationListAdapter(
                 if (!versionName.isNullOrBlank()) {
                     viewHolder.textViewSecondLine.text =
                         "${application.applicationStatus} • v$versionName"
+                }
+
+                // Display the APK size (e.g. "12 MB") to help compare applications
+                val apkSize = getApkSizeOfInstalledApplication(application.packageName, context)
+                if (apkSize != null) {
+                    viewHolder.textViewSecondLine.append(
+                        " • ${Formatter.formatShortFileSize(context, apkSize)}"
+                    )
                 }
             }
 

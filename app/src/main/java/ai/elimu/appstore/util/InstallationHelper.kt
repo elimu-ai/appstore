@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.pm.PackageManager
 import androidx.core.content.pm.PackageInfoCompat
 import timber.log.Timber
+import java.io.File
 
 object InstallationHelper {
     /**
@@ -50,6 +51,23 @@ object InstallationHelper {
     fun getVersionNameOfInstalledApplication(packageName: String, context: Context): String? {
         return try {
             context.packageManager.getPackageInfo(packageName, 0).versionName
+        } catch (e: PackageManager.NameNotFoundException) {
+            Timber.w(e)
+            null
+        }
+    }
+
+    /**
+     * Gets the size (in bytes) of the APK file of an application that has been installed on the
+     * device.
+     *
+     * Returns `null` if no APK with the `packageName` has been installed on the device.
+     */
+    @JvmStatic
+    fun getApkSizeOfInstalledApplication(packageName: String, context: Context): Long? {
+        return try {
+            val applicationInfo = context.packageManager.getApplicationInfo(packageName, 0)
+            File(applicationInfo.sourceDir).length()
         } catch (e: PackageManager.NameNotFoundException) {
             Timber.w(e)
             null
